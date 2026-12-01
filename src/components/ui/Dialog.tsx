@@ -42,7 +42,8 @@ export function Dialog({ title, onClose, children, drawer = false }: {
       <m.div className="dialog-inner"
         initial={reducedMotion ? false : drawer ? { x: '100%' } : { opacity: 0, y: 12 }}
         animate={drawer ? { x: 0 } : { opacity: 1, y: 0 }}
-        transition={{ duration: .28, ease: [.19, 1, .22, 1] }}
+        exit={reducedMotion ? {} : drawer ? { x: '100%' } : { opacity: 0, y: 8 }}
+        transition={{ duration: reducedMotion ? 0 : .28, ease: [.19, 1, .22, 1] }}
       >
         <div className="dialog-heading">
           <h2 id={titleId}>{title}</h2>

@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Heart, Search, ShoppingBag } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { Dialog } from '../../components/ui/Dialog'
 import { shopLinks } from '../../components/layout/navigation'
 import { ProductOptions } from '../product/ProductOptions'
@@ -66,15 +67,11 @@ export function ShopPanels() {
   const close = () => setPanel(null)
   const saved = catalog.list().filter((product) => favorites.includes(product.id))
 
-  if (quickProduct) return (
+  return <AnimatePresence mode="wait">{quickProduct ? (
     <Dialog key={quickProduct.id} title="Compra rápida" onClose={() => setQuickProduct(null)}>
       <QuickView product={quickProduct}/>
     </Dialog>
-  )
-
-  if (!panel) return null
-
-  return (
+  ) : panel ? (
     <Dialog key={panel} title={titles[panel]} onClose={close} drawer={panel !== 'search'}>
       {panel === 'search' && <SearchPanel />}
       {panel === 'menu' && <nav className="mobile-links" aria-label="Categorías">
@@ -103,5 +100,5 @@ export function ShopPanels() {
         <Link className="text-link drawer-link" to="/favoritos" onClick={close}>Ver todos mis favoritos <ArrowRight size={18}/></Link>
       </>)}
     </Dialog>
-  )
+  ) : null}</AnimatePresence>
 }
