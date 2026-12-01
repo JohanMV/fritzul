@@ -1,5 +1,5 @@
-import { useId, useState } from 'react'
-import { ArrowUpRight, Ruler, ShoppingBag } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
+import { ArrowUpRight, Ruler, ShoppingBag, ZoomIn, ZoomOut } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { price } from '../catalog/catalog'
 import type { Product } from '../catalog/catalog'
@@ -8,17 +8,43 @@ import { whatsapp } from '../cart/shopConfig'
 import { FavoriteButton } from '../catalog/ProductCard'
 
 export function ProductGallery({ product }: { product: Product }) {
-  const [detail, setDetail] = useState(false)
-  const image = detail && product.detailImage ? product.detailImage : product.image
+  const [zoomed, setZoomed] = useState(false)
+  const viewport = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
 
   return (
     <div className="gallery">
-      <div className={`gallery-main ${detail && !product.detailImage ? 'gallery-zoom' : ''}`}>
-        <img src={image} alt={`${detail ? 'Detalle de' : 'Vista de'} ${product.name}, color ${product.color.name.toLowerCase()}`} width="504" height="504" />
-      </div>
-      <div className="gallery-choices" aria-label="Vistas del producto">
-        <button type="button" aria-pressed={!detail} onClick={() => setDetail(false)}><img src={product.image} alt="" width="64" height="64" />Vista general</button>
-        <button type="button" aria-pressed={detail} onClick={() => setDetail(true)}><span className={product.detailImage ? '' : 'gallery-thumb-zoom'}><img src={product.detailImage ?? product.image} alt="" width="64" height="64"/></span>Detalle</button>
+      <div className="gallery-main">
+        <div ref={viewport} className={`gallery-viewport ${zoomed ? 'is-zoomed' : ''}`}
+          tabIndex={zoomed ? 0 : undefined}
+          aria-label={zoomed ? 'Imagen ampliada. Desplázate para explorar los detalles.' : undefined}
+          onPointerDown={(event) => {
+            if (!zoomed || event.pointerType !== 'mouse' || event.button !== 0) return
+            drag.current = { x: event.clientX, y: event.clientY, left: event.currentTarget.scrollLeft, top: event.currentTarget.scrollTop }
+            event.currentTarget.setPointerCapture(event.pointerId)
+          }}
+          onPointerMove={(event) => {
+            if (!drag.current) return
+            event.currentTarget.scrollLeft = drag.current.left - (event.clientX - drag.current.x)
+            event.currentTarget.scrollTop = drag.current.top - (event.clientY - drag.current.y)
+          }}
+          onPointerUp={() => { drag.current = null }}
+          onPointerCancel={() => { drag.current = null }}
+          onLostPointerCapture={() => { drag.current = null }}>
+          <img src={product.image} alt={`${product.name}, color ${product.color.name.toLowerCase()}`} width="504" height="504" draggable={false}/>
+        </div>
+        <button type="button" className="gallery-zoom-button" aria-pressed={zoomed}
+          aria-label={zoomed ? 'Reducir imagen' : 'Ampliar imagen'}
+          onClick={() => {
+            if (zoomed && viewport.current) viewport.current.scrollTo(0, 0)
+            setZoomed(!zoomed)
+            if (!zoomed) requestAnimationFrame(() => {
+              const element = viewport.current
+              if (element) element.scrollTo((element.scrollWidth - element.clientWidth) / 2, (element.scrollHeight - element.clientHeight) / 2)
+            })
+          }}>
+          {zoomed ? <ZoomOut size={21}/> : <ZoomIn size={21}/>}
+        </button>
       </div>
     </div>
   )
@@ -33,7 +59,7 @@ export function ProductOptions({ product, quick = false }: { product: Product; q
   const inCart = cart.find((line) => line.productId === product.id && line.variantId === size)?.quantity ?? 0
   const soldOut = product.variants.every((variant) => variant.stock < 1)
   const limitReached = !!selected && inCart >= selected.stock
-  const chat = whatsapp(`Hola, Fritzúl. Quisiera consultar la disponibilidad de ${product.name}, color ${product.color.name}${selected && selected.size !== 'Única' ? `, talla EU ${selected.size}` : ''}.`)
+  const chat = whatsapp(`Hola, Fritzúl. Quisiera comprar ${product.name}, color ${product.color.name}${selected && selected.size !== 'Única' ? `, talla EU ${selected.size}` : ''}.`)
 
   return (
     <form className="product-options" onSubmit={(event) => {
@@ -72,16 +98,11 @@ export function ProductOptions({ product, quick = false }: { product: Product; q
         <button type="submit" className="button button-dark" disabled={soldOut || limitReached}><ShoppingBag size={19}/>{soldOut ? 'Agotado' : limitReached ? 'Límite alcanzado' : 'Agregar a la bolsa'}</button>
         {!quick && <FavoriteButton product={product}/>}
       </div>
-      {!quick && (chat ? (
+      {chat && (
         <a href={chat} className="button whatsapp-button" target="_blank" rel="noopener noreferrer">
-          <WhatsAppIcon /> Consultar disponibilidad por WhatsApp
+          <WhatsAppIcon /> Comprar por WhatsApp
         </a>
-      ) : (
-        <div className="whatsapp-unavailable">
-          <button type="button" className="button whatsapp-button" disabled><WhatsAppIcon /> Consultar disponibilidad por WhatsApp</button>
-          <p>WhatsApp estará disponible cuando la tienda habilite su número de contacto.</p>
-        </div>
-      ))}
+      )}
       {quick && <Link to={`/producto/${product.id}`} className="text-link" onClick={() => setQuickProduct(null)}>Ver detalles <ArrowUpRight size={16}/></Link>}
     </form>
   )

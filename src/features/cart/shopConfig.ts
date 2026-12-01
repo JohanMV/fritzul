@@ -1,4 +1,4 @@
-const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.trim()
+const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER?.trim() || '51916842610'
 export const shopConfig = {
   email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || undefined,
   instagram: safeProfile(import.meta.env.VITE_INSTAGRAM_URL),

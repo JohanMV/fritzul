@@ -34,7 +34,6 @@ export function ProductPage() {
           <p className="eyebrow section-kicker">{category?.name} · {product.type}</p>
           <h1 id="product-title">{product.name}</h1>
           <ProductOptions key={product.id} product={product}/>
-          <p className="detail-note">Fotografías, precios y disponibilidad de muestra.</p>
         </section>
       </div>
       <section className="detail-related">

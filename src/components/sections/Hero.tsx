@@ -60,7 +60,7 @@ export function Hero() {
         >
           <p className="eyebrow hero-eyebrow"><span/> Calzado y accesorios de cuero</p>
           <h1 id="hero-title">Calzado con<br/> <em>carácter.</em></h1>
-          <p className="hero-description">Mocasines, botines y zapatos para mujer y hombre. Carteras de cuero para completar el conjunto.</p>
+          <p className="hero-description">Calzado para mujer y hombre. Accesorios de cuero para completar tu estilo.</p>
           <div className="hero-actions">
             <Link className="button button-light" to="/catalogo">Explorar colección <ArrowUpRight size={18}/></Link>
             <a className="text-link hero-link" href="#categorias">Ver categorías <ArrowDown size={16}/></a>
