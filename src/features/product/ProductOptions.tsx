@@ -1,0 +1,94 @@
+import { useId, useState } from 'react'
+import { ArrowUpRight, Ruler, ShoppingBag } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { price } from '../catalog/catalog'
+import type { Product } from '../catalog/catalog'
+import { useShop } from '../cart/shopContext'
+import { whatsapp } from '../cart/shopConfig'
+import { FavoriteButton } from '../catalog/ProductCard'
+
+export function ProductGallery({ product }: { product: Product }) {
+  const [detail, setDetail] = useState(false)
+  const image = detail && product.detailImage ? product.detailImage : product.image
+
+  return (
+    <div className="gallery">
+      <div className={`gallery-main ${detail && !product.detailImage ? 'gallery-zoom' : ''}`}>
+        <img src={image} alt={`${detail ? 'Detalle de' : 'Vista de'} ${product.name}, color ${product.color.name.toLowerCase()}`} width="504" height="504" />
+      </div>
+      <div className="gallery-choices" aria-label="Vistas del producto">
+        <button type="button" aria-pressed={!detail} onClick={() => setDetail(false)}><img src={product.image} alt="" width="64" height="64" />Vista general</button>
+        <button type="button" aria-pressed={detail} onClick={() => setDetail(true)}><span className={product.detailImage ? '' : 'gallery-thumb-zoom'}><img src={product.detailImage ?? product.image} alt="" width="64" height="64"/></span>Detalle</button>
+      </div>
+    </div>
+  )
+}
+
+export function ProductOptions({ product, quick = false }: { product: Product; quick?: boolean }) {
+  const { cart, addItem, setQuickProduct } = useShop()
+  const [size, setSize] = useState(() => product.variants.length === 1 ? product.variants[0].id : '')
+  const [error, setError] = useState(false)
+  const errorId = useId()
+  const selected = product.variants.find((variant) => variant.id === size)
+  const inCart = cart.find((line) => line.productId === product.id && line.variantId === size)?.quantity ?? 0
+  const soldOut = product.variants.every((variant) => variant.stock < 1)
+  const limitReached = !!selected && inCart >= selected.stock
+  const chat = whatsapp(`Hola, Fritzúl. Quisiera consultar la disponibilidad de ${product.name}, color ${product.color.name}${selected && selected.size !== 'Única' ? `, talla EU ${selected.size}` : ''}.`)
+
+  return (
+    <form className="product-options" onSubmit={(event) => {
+      event.preventDefault()
+      if (selected && selected.stock > inCart) addItem(product.id, selected.id)
+      else setError(true)
+    }}>
+      {quick && <p className="quick-title">{product.name}</p>}
+      <div className="detail-price">{product.offer && <del>{price(product.offer.previousPrice)}</del>}<span>{price(product.price)}</span></div>
+      {!quick && <p className="product-description">{product.description}</p>}
+      <div className="product-color detail-color"><span className="swatch" style={{ backgroundColor: product.color.hex }} />{product.color.name}</div>
+      {product.variants.length > 1 && (
+        <>
+          <fieldset className="size-set" aria-describedby={error ? errorId : undefined}>
+            <legend>Talla EU</legend>
+            <div className="size-list">
+              {product.variants.map((variant) => (
+                <label key={variant.id}>
+                  <input type="radio" name="size" value={variant.id} checked={size === variant.id} disabled={variant.stock === 0}
+                    aria-label={`Talla ${variant.size}${variant.stock === 0 ? ', agotada' : ''}`}
+                    onChange={() => { setSize(variant.id); setError(false) }} />
+                  <span>{variant.size}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <details className="size-guide">
+            <summary><Ruler size={17}/>Guía de tallas</summary>
+            <p>Mide ambos pies de pie y con las medias que usarías con el calzado. Apoya el talón contra una pared y mide hasta el dedo más largo. Usa la medida mayor al consultar por tu talla EU.</p>
+          </details>
+        </>
+      )}
+      {error && <p className="field-error" role="alert" id={errorId}>Selecciona una talla para agregar el producto.</p>}
+      {!soldOut && selected && <p className="stock-status" aria-live="polite">{limitReached ? 'Ya agregaste todas las unidades disponibles de esta variante.' : 'Disponible en este catálogo de muestra.'}</p>}
+      <div className="buy-actions">
+        <button type="submit" className="button button-dark" disabled={soldOut || limitReached}><ShoppingBag size={19}/>{soldOut ? 'Agotado' : limitReached ? 'Límite alcanzado' : 'Agregar a la bolsa'}</button>
+        {!quick && <FavoriteButton product={product}/>}
+      </div>
+      {!quick && (chat ? (
+        <a href={chat} className="button whatsapp-button" target="_blank" rel="noopener noreferrer">
+          <WhatsAppIcon /> Consultar disponibilidad por WhatsApp
+        </a>
+      ) : (
+        <div className="whatsapp-unavailable">
+          <button type="button" className="button whatsapp-button" disabled><WhatsAppIcon /> Consultar disponibilidad por WhatsApp</button>
+          <p>WhatsApp estará disponible cuando la tienda habilite su número de contacto.</p>
+        </div>
+      ))}
+      {quick && <Link to={`/producto/${product.id}`} className="text-link" onClick={() => setQuickProduct(null)}>Ver detalles <ArrowUpRight size={16}/></Link>}
+    </form>
+  )
+}
+
+function WhatsAppIcon() {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M20.52 3.48A11.9 11.9 0 0 0 12.04 0C5.43 0 .05 5.38.05 11.99c0 2.11.55 4.17 1.6 5.99L0 24l6.17-1.62a12 12 0 0 0 5.86 1.49h.01C18.65 23.87 24 18.49 24 11.88c0-3.2-1.24-6.21-3.48-8.4Zm-8.48 18.37a9.95 9.95 0 0 1-5.07-1.39l-.36-.21-3.66.96.98-3.57-.23-.37a9.93 9.93 0 0 1-1.52-5.28c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.02 2.91a9.85 9.85 0 0 1 2.91 7.02c0 5.48-4.46 9.87-9.94 9.87Zm5.45-7.45c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.86 1.21 3.06c.15.2 2.08 3.17 5.04 4.44.7.3 1.25.48 1.68.61.7.22 1.35.19 1.86.11.57-.08 1.76-.72 2.01-1.41.25-.69.25-1.28.17-1.41-.07-.12-.27-.2-.57-.35Z"/>
+  </svg>
+}
