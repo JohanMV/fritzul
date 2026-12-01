@@ -8,11 +8,11 @@ import { shopLinks } from '../components/layout/navigation'
 import { NotFoundPage } from './InfoPages'
 
 const collections = {
-  mujer: { title: 'Calzado para mujer', description: 'Mocasines y botines que cambian el tono de un conjunto.', image: 'mujer' },
-  hombre: { title: 'Calzado para hombre', description: 'Zapatos de vestir y mocasines en tonos de cuero y gamuza.', image: 'hombre' },
-  accesorios: { title: 'Accesorios de cuero', description: 'Carteras, billeteras y cinturones para llevar todos los días.', image: 'accesorios' },
-  novedades: { title: 'Novedades', description: 'Los modelos más recientes de esta colección.', image: 'editorial' },
-  ofertas: { title: 'Ofertas', description: 'Selección con precios promocionales de muestra.', image: undefined },
+  mujer: { title: 'Calzado para mujer', description: 'Mocasines, bailarinas y botines para cada ocasión.', image: 'mujer' },
+  hombre: { title: 'Calzado para hombre', description: 'Zapatos y botines de cuero para llevar a tu manera.', image: 'hombre' },
+  accesorios: { title: 'Accesorios de cuero', description: 'Carteras, billeteras y cinturones para completar tu look.', image: 'accesorios' },
+  novedades: { title: 'Novedades', description: 'Descubre los últimos modelos de la colección.', image: 'editorial' },
+  ofertas: { title: 'Ofertas', description: 'Selección con precios promocionales de muestra.', image: 'hero-vera' },
 }
 
 function isCollection(value: string): value is Collection {
@@ -49,17 +49,19 @@ export function CatalogPage() {
 
   const hasFilters = catalogFilters.some((filter) => params.has(filter))
   const clear = () => setParams(query ? { q: query } : {}, { replace: true })
-  const imageAlt = categories.find((item) => item.id === collection)?.alt ?? 'Calzado de cuero sobre escalones de terracota'
+  const image = active?.image ?? 'editorial'
+  const imageAlt = categories.find((item) => item.id === collection)?.alt
+    ?? (collection === 'ofertas' ? 'Zapatos negros de tacón sobre un pedestal color vino' : 'Calzado de cuero sobre escalones de terracota')
 
   return (
-    <div className="wrap page-content">
+    <div className="wrap page-content catalog-page">
       <nav className="breadcrumbs" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span>/</span><span>{active?.title ?? 'Catálogo'}</span></nav>
-      <div className={`page-banner ${active?.image ? 'page-banner-image' : ''}`}>
-        <div>
+      <div className={`catalog-banner catalog-banner--${collection ?? 'todo'}`}>
+        <div className="catalog-banner-copy">
           <h1>{query ? `Resultados para «${query}»` : active?.title ?? 'Catálogo'}</h1>
           <p>{query ? 'Refina tu búsqueda con los filtros del catálogo.' : active?.description ?? 'Encuentra calzado para mujer y hombre, carteras y otros accesorios de cuero.'}</p>
         </div>
-        {active?.image && <img src={media(active.image)} alt={imageAlt} width="480" height="260"/>}
+        <img src={media(image)} alt={imageAlt} width="800" height="420" />
       </div>
       <nav className="collection-nav" aria-label="Colecciones">
         <NavLink to="/catalogo" end>Todo</NavLink>
