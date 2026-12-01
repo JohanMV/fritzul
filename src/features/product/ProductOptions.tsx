@@ -99,7 +99,7 @@ export function ProductOptions({ product, quick = false, onColorChange }: { prod
         </>
       )}
       {error && <p className="field-error" role="alert" id={errorId}>Selecciona una talla para agregar el producto.</p>}
-      {!soldOut && selected && <p className="stock-status" aria-live="polite">{limitReached ? 'Ya agregaste todas las unidades disponibles de esta variante.' : 'Disponible en este catálogo de muestra.'}</p>}
+      {!soldOut && limitReached && <p className="stock-status" aria-live="polite">Ya agregaste todas las unidades disponibles de esta variante.</p>}
       <div className="buy-actions">
         <button type="submit" className="button button-dark" disabled={soldOut || limitReached}><ShoppingBag size={19}/>{soldOut ? 'Agotado' : limitReached ? 'Límite alcanzado' : 'Agregar a la bolsa'}</button>
         {!quick && <FavoriteButton product={product}/>}
