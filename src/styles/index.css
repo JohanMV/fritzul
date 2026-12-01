@@ -413,7 +413,8 @@ h1, h2, h3, p { margin: 0; }
   .catalog-banner p { margin-top: 8px; font-size: .78rem; line-height: 1.5; }
   .catalog-banner img { min-height: 185px; max-height: 235px; }
   .catalog-banner--ofertas img { object-position: 76% center; }
-  .collection-nav { gap: 0 12px; }
+  .collection-nav { flex-wrap: nowrap; justify-content: space-between; gap: 4px; overflow-x: auto; }
+  .collection-nav a { flex: none; font-size: clamp(.65rem, 3vw, .75rem); }
   .filters { display: grid; grid-template-columns: 1fr 1fr; }
   .product-detail { grid-template-columns: 1fr; gap: 16px; }
   .detail-copy { padding-block: 5px; }
