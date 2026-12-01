@@ -12,6 +12,13 @@ function colorProduct(id: string, name: string, category: 'mujer' | 'hombre', ty
     variants: choices.flatMap((color) => sizes(`${id}-${color.id}`, category === 'mujer' ? 35 : 39, [3, 5, 6, 4, 2, 1]).map((variant) => ({ ...variant, colorId: color.id }))) }
 }
 
+function accessoryOffer(id: string, name: string, type: string, description: string, price: number, previousPrice: number, colors: [string, string, string][]): Product {
+  const choices = colors.map(([colorId, label, hex]) => ({ id: colorId, name: label, hex, image: media(`${id}-${colorId}`) }))
+  return { id, name, category: 'accesorios', type, description, price, color: choices[0], image: choices[0].image, colors: choices,
+    variants: choices.flatMap((color) => unit(`${id}-${color.id}`, 5).map((variant) => ({ ...variant, colorId: color.id }))),
+    offer: { label: 'Oferta', previousPrice }, isNew: true }
+}
+
 const products: Product[] = [
   {
     id: 'mocasin-bruna', name: 'Mocasín Bruna', category: 'mujer', type: 'Mocasines',
@@ -59,7 +66,7 @@ const products: Product[] = [
     id: 'slingback-vera', name: 'Slingback Vera', category: 'mujer', type: 'Zapatos de tacón',
     description: 'Zapato negro de punta fina, talón descubierto y tacón bajo. La correa trasera deja el tobillo a la vista.',
     price: 199, color: { name: 'Negro', hex: '#24201e' }, image: media('slingback-vera'),
-    variants: sizes('vera', 36, [3, 0, 6, 4, 2]), offer: { label: 'Oferta de muestra', previousPrice: 239 },
+    variants: sizes('vera', 36, [3, 0, 6, 4, 2]), offer: { label: 'Oferta', previousPrice: 239 },
   },
   {
     id: 'oxford-leon', name: 'Oxford León', category: 'hombre', type: 'Zapatos de vestir',
@@ -71,7 +78,7 @@ const products: Product[] = [
     id: 'chelsea-bruno', name: 'Chelsea Bruno', category: 'hombre', type: 'Botines',
     description: 'Botín Chelsea de cuero coñac con panel elástico marrón y tirador trasero. Su perfil va con jeans rectos o pantalones de pana.',
     price: 279, color: { name: 'Coñac', hex: '#9a542d' }, image: media('chelsea-bruno'),
-    variants: sizes('bruno', 39, [2, 4, 5, 3, 2, 0]), offer: { label: 'Oferta de muestra', previousPrice: 339 },
+    variants: sizes('bruno', 39, [2, 4, 5, 3, 2, 0]), offer: { label: 'Oferta', previousPrice: 339 },
   },
   {
     id: 'bandolera-oliva', name: 'Bandolera Oliva', category: 'accesorios', type: 'Bolsos',
@@ -94,6 +101,9 @@ const products: Product[] = [
   colorProduct('zapatilla-teo', 'Zapatilla Teo', 'hombre', 'Zapatillas', 'Zapatilla de cuero con cordones y suela de perfil bajo.', 239, [['blanco','Blanco','#f2ede2'],['negro','Negro','#24201e']]),
   colorProduct('chelsea-adrian', 'Chelsea Adrián', 'hombre', 'Botines', 'Botín Chelsea de cuero con panel elástico lateral.', 319, [['chocolate','Chocolate','#452d24'],['canela','Canela','#a7683f']]),
   colorProduct('botin-andes', 'Botín Andes', 'hombre', 'Botines de trabajo', 'Botín de cuero con cordones, cuello acolchado y suela con dibujo pronunciado.', 329, [['canela','Canela','#a7683f'],['negro','Negro','#24201e']]),
+  accessoryOffer('bolso-luna', 'Bolso Luna', 'Bolsos', 'Bolso de cuero con silueta media luna, asa al hombro y cierre dorado.', 169, 219, [['petroleo', 'Azul petróleo', '#176369'], ['coral', 'Coral', '#d15d47']]),
+  accessoryOffer('billetera-iris', 'Billetera Iris', 'Billeteras', 'Billetera de cuero con cierre perimetral y costura diagonal.', 89, 119, [['azul', 'Azul cobalto', '#2451a1'], ['terracota', 'Terracota', '#be5b43']]),
+  accessoryOffer('bolso-nora', 'Bolso Nora', 'Bolsos', 'Bolso de cuero tipo saco con cordón y correa regulable.', 179, 229, [['verde', 'Verde bosque', '#315f4c'], ['frambuesa', 'Frambuesa', '#a93652']]),
 ]
 
 function normalize(value: string) {

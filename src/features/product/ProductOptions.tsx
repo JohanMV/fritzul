@@ -55,7 +55,7 @@ export function ProductOptions({ product, quick = false, onColorChange }: { prod
   const [colorId, setColorId] = useState(() => product.colors?.find((color) => color.name === product.color.name)?.id)
   const color = product.colors?.find((item) => item.id === colorId) ?? { ...product.color, image: product.image }
   const variants = product.variants.filter((variant) => !variant.colorId || variant.colorId === colorId)
-  const [size, setSize] = useState(() => product.variants.length === 1 ? product.variants[0].id : '')
+  const [size, setSize] = useState(() => variants.length === 1 ? variants[0].id : '')
   const [error, setError] = useState(false)
   const errorId = useId()
   const selected = product.variants.find((variant) => variant.id === size)
@@ -74,7 +74,7 @@ export function ProductOptions({ product, quick = false, onColorChange }: { prod
       <div className="detail-price">{product.offer && <del>{price(product.offer.previousPrice)}</del>}<span>{price(product.price)}</span></div>
       {!quick && <p className="product-description">{product.description}</p>}
       <div className="product-color detail-color">
-        {product.colors ? product.colors.map((item) => <button key={item.id} type="button" className="color-choice" aria-label={`Color ${item.name}`} aria-pressed={colorId === item.id} onClick={() => { setColorId(item.id); setSize(''); setError(false); onColorChange?.(item.image, item.name) }}><span className="swatch" style={{ backgroundColor: item.hex }}/></button>) : <span className="swatch" style={{ backgroundColor: color.hex }}/>}
+        {product.colors ? product.colors.map((item) => <button key={item.id} type="button" className="color-choice" aria-label={`Color ${item.name}`} aria-pressed={colorId === item.id} onClick={() => { const nextVariants = product.variants.filter((variant) => !variant.colorId || variant.colorId === item.id); setColorId(item.id); setSize(nextVariants.length === 1 ? nextVariants[0].id : ''); setError(false); onColorChange?.(item.image, item.name) }}><span className="swatch" style={{ backgroundColor: item.hex }}/></button>) : <span className="swatch" style={{ backgroundColor: color.hex }}/>} 
         {color.name}
       </div>
       {variants.length > 1 && (
