@@ -1,7 +1,7 @@
 import { ArrowRight, Heart, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { catalog } from '../catalog/catalogService'
-import { price } from '../catalog/catalog'
+import { price, variantColor } from '../catalog/catalog'
 import { useShop } from './shopContext'
 
 export function CartItems() {
@@ -13,14 +13,15 @@ export function CartItems() {
         const product = catalog.get(line.productId)
         const variant = product?.variants.find((item) => item.id === line.variantId)
         if (!product || !variant) return null
+        const color = variantColor(product, variant)
         return (
           <li className="line-item" key={line.variantId}>
             <Link to={`/producto/${product.id}`} onClick={() => setPanel(null)} className="line-image">
-              <img src={product.image} alt={product.name} width="92" height="92"/>
+              <img src={color.image} alt={`${product.name}, ${color.name}`} width="92" height="92"/>
             </Link>
             <div className="line-details">
               <Link to={`/producto/${product.id}`} onClick={() => setPanel(null)}>{product.name}</Link>
-              <p>{product.color.name}{variant.size !== 'Única' && ` · EU ${variant.size}`}</p>
+              <p>{color.name}{variant.size !== 'Única' && ` · EU ${variant.size}`}</p>
               <div className="quantity" aria-label="Cantidad">
                 <button className="icon-button" type="button" onClick={() => setQuantity(line.productId, line.variantId, line.quantity - 1)} aria-label={`Reducir cantidad: ${product.name}`}><Minus size={15}/></button>
                 <output aria-live="polite">{line.quantity}</output>

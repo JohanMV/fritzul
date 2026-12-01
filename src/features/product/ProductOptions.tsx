@@ -7,7 +7,7 @@ import { useShop } from '../cart/shopContext'
 import { whatsapp } from '../cart/shopConfig'
 import { FavoriteButton } from '../catalog/ProductCard'
 
-export function ProductGallery({ product }: { product: Product }) {
+export function ProductGallery({ product, image = product.image, color = product.color.name }: { product: Product; image?: string; color?: string }) {
   const [zoomed, setZoomed] = useState(false)
   const viewport = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null)
@@ -31,7 +31,7 @@ export function ProductGallery({ product }: { product: Product }) {
           onPointerUp={() => { drag.current = null }}
           onPointerCancel={() => { drag.current = null }}
           onLostPointerCapture={() => { drag.current = null }}>
-          <img src={product.image} alt={`${product.name}, color ${product.color.name.toLowerCase()}`} width="504" height="504" draggable={false}/>
+          <img src={image} alt={`${product.name}, color ${color.toLowerCase()}`} width="504" height="504" draggable={false}/>
         </div>
         <button type="button" className="gallery-zoom-button" aria-pressed={zoomed}
           aria-label={zoomed ? 'Reducir imagen' : 'Ampliar imagen'}
@@ -50,16 +50,19 @@ export function ProductGallery({ product }: { product: Product }) {
   )
 }
 
-export function ProductOptions({ product, quick = false }: { product: Product; quick?: boolean }) {
+export function ProductOptions({ product, quick = false, onColorChange }: { product: Product; quick?: boolean; onColorChange?: (image: string, color: string) => void }) {
   const { cart, addItem, setQuickProduct } = useShop()
+  const [colorId, setColorId] = useState(() => product.colors?.find((color) => color.name === product.color.name)?.id)
+  const color = product.colors?.find((item) => item.id === colorId) ?? { ...product.color, image: product.image }
+  const variants = product.variants.filter((variant) => !variant.colorId || variant.colorId === colorId)
   const [size, setSize] = useState(() => product.variants.length === 1 ? product.variants[0].id : '')
   const [error, setError] = useState(false)
   const errorId = useId()
   const selected = product.variants.find((variant) => variant.id === size)
   const inCart = cart.find((line) => line.productId === product.id && line.variantId === size)?.quantity ?? 0
-  const soldOut = product.variants.every((variant) => variant.stock < 1)
+  const soldOut = variants.every((variant) => variant.stock < 1)
   const limitReached = !!selected && inCart >= selected.stock
-  const chat = whatsapp(`Hola, Fritzúl. Quisiera comprar ${product.name}, color ${product.color.name}${selected && selected.size !== 'Única' ? `, talla EU ${selected.size}` : ''}.`)
+  const chat = whatsapp(`Hola, Fritzúl. Quisiera comprar ${product.name}, color ${color.name}${selected && selected.size !== 'Única' ? `, talla EU ${selected.size}` : ''}.`)
 
   return (
     <form className="product-options" onSubmit={(event) => {
@@ -70,13 +73,16 @@ export function ProductOptions({ product, quick = false }: { product: Product; q
       {quick && <p className="quick-title">{product.name}</p>}
       <div className="detail-price">{product.offer && <del>{price(product.offer.previousPrice)}</del>}<span>{price(product.price)}</span></div>
       {!quick && <p className="product-description">{product.description}</p>}
-      <div className="product-color detail-color"><span className="swatch" style={{ backgroundColor: product.color.hex }} />{product.color.name}</div>
-      {product.variants.length > 1 && (
+      <div className="product-color detail-color">
+        {product.colors ? product.colors.map((item) => <button key={item.id} type="button" className="color-choice" aria-label={`Color ${item.name}`} aria-pressed={colorId === item.id} onClick={() => { setColorId(item.id); setSize(''); setError(false); onColorChange?.(item.image, item.name) }}><span className="swatch" style={{ backgroundColor: item.hex }}/></button>) : <span className="swatch" style={{ backgroundColor: color.hex }}/>}
+        {color.name}
+      </div>
+      {variants.length > 1 && (
         <>
           <fieldset className="size-set" aria-describedby={error ? errorId : undefined}>
             <legend>Talla EU</legend>
             <div className="size-list">
-              {product.variants.map((variant) => (
+              {variants.map((variant) => (
                 <label key={variant.id}>
                   <input type="radio" name="size" value={variant.id} checked={size === variant.id} disabled={variant.stock === 0}
                     aria-label={`Talla ${variant.size}${variant.stock === 0 ? ', agotada' : ''}`}
@@ -103,7 +109,7 @@ export function ProductOptions({ product, quick = false }: { product: Product; q
           <WhatsAppIcon /> Comprar por WhatsApp
         </a>
       )}
-      {quick && <Link to={`/producto/${product.id}`} className="text-link" onClick={() => setQuickProduct(null)}>Ver detalles <ArrowUpRight size={16}/></Link>}
+      {quick && <Link to={`/producto/${product.id}${colorId ? `?color=${encodeURIComponent(colorId)}` : ''}`} className="text-link" onClick={() => setQuickProduct(null)}>Ver detalles <ArrowUpRight size={16}/></Link>}
     </form>
   )
 }

@@ -1,6 +1,7 @@
 export type Category = 'mujer' | 'hombre' | 'accesorios'
 export type Collection = Category | 'novedades' | 'ofertas'
-export type Variant = { id: string; size: string; stock: number }
+export type Variant = { id: string; size: string; stock: number; colorId?: string }
+export type ProductColor = { id: string; name: string; hex: string; image: string }
 export type Product = {
   id: string
   name: string
@@ -9,12 +10,17 @@ export type Product = {
   description: string
   price: number
   color: { name: string; hex: string }
+  colors?: ProductColor[]
   image: string
   detailImage?: string
   variants: Variant[]
   featured?: boolean
   isNew?: boolean
   offer?: { label: string; previousPrice: number }
+}
+
+export function variantColor(product: Product, variant: Variant) {
+  return product.colors?.find((color) => color.id === variant.colorId) ?? { ...product.color, image: product.image }
 }
 
 export const media = (name: string) => `/media/${name}.webp`

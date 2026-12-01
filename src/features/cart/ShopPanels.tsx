@@ -50,6 +50,15 @@ function SearchPanel() {
   )
 }
 
+function QuickView({ product }: { product: import('../catalog/catalog').Product }) {
+  const [image, setImage] = useState(product.image)
+  const [color, setColor] = useState(product.color.name)
+  return <div className="quick-view">
+    <img src={image} alt={`${product.name}, color ${color}`} width="504" height="504"/>
+    <ProductOptions product={product} quick onColorChange={(nextImage, nextColor) => { setImage(nextImage); setColor(nextColor) }}/>
+  </div>
+}
+
 const titles = { search: 'Buscar en la tienda', cart: 'Tu bolsa', favorites: 'Tus favoritos', menu: 'Menú' }
 
 export function ShopPanels() {
@@ -59,10 +68,7 @@ export function ShopPanels() {
 
   if (quickProduct) return (
     <Dialog key={quickProduct.id} title="Compra rápida" onClose={() => setQuickProduct(null)}>
-      <div className="quick-view">
-        <img src={quickProduct.image} alt={quickProduct.name} width="504" height="504"/>
-        <ProductOptions product={quickProduct} quick/>
-      </div>
+      <QuickView product={quickProduct}/>
     </Dialog>
   )
 

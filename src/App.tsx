@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { m, useReducedMotion } from 'motion/react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { Footer } from './components/layout/Footer'
 import { Header } from './components/layout/Header'
@@ -24,6 +25,7 @@ const pageTitles: Record<string, string> = {
 function Storefront() {
   const { pathname } = useLocation()
   const navigationType = useNavigationType()
+  const reducedMotion = useReducedMotion()
   const main = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
 
@@ -48,6 +50,11 @@ function Storefront() {
     <>
       <Header />
       <main id="contenido" ref={main} tabIndex={-1}>
+        <m.div key={pathname}
+          initial={reducedMotion ? false : { opacity: 0.88, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: 'easeOut' }}
+        >
         <Routes>
           <Route path="/" element={<HomePage/>}/>
           <Route path="/catalogo" element={<CatalogPage/>}/>
@@ -61,6 +68,7 @@ function Storefront() {
           <Route path="/ayuda/:topic" element={<PolicyPage/>}/>
           <Route path="*" element={<NotFoundPage/>}/>
         </Routes>
+        </m.div>
       </main>
       <Footer />
       <ShopPanels />

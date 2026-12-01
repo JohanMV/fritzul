@@ -35,7 +35,7 @@ export function CatalogPage() {
   const sort = params.get('orden') ?? ''
   const available = catalog.list({ collection, query })
   const sizes = [...new Set(available.flatMap((product) => product.variants.filter((variant) => variant.stock > 0 && variant.size !== 'Única').map((variant) => variant.size)))].sort((a, b) => Number(a) - Number(b))
-  const colors = [...new Set(available.map((product) => product.color.name))].sort((a, b) => a.localeCompare(b, 'es'))
+  const colors = [...new Set(available.flatMap((product) => product.colors?.map((color) => color.name) ?? [product.color.name]))].sort((a, b) => a.localeCompare(b, 'es'))
   const parsed = Number(maxPrice)
   const products = [...catalog.list({ collection, query, size, color, maxPrice: maxPrice && Number.isFinite(parsed) && parsed > 0 ? parsed : undefined })]
   if (sort === 'asc' || sort === 'desc') products.sort((a, b) => sort === 'asc' ? a.price - b.price : b.price - a.price)
@@ -87,7 +87,7 @@ export function CatalogPage() {
       <p className="results-count" aria-live="polite">{products.length} {products.length === 1 ? 'producto' : 'productos'}</p>
       {products.length > 0 ? <section aria-labelledby="catalog-results">
         <h2 id="catalog-results" className="sr-only">Productos del catálogo</h2>
-        <div className="product-grid">{products.map((product) => <ProductCard key={product.id} product={product}/>)}</div>
+        <div className="product-grid">{products.map((product) => <ProductCard key={`${product.id}-${color}`} product={product} initialColor={color}/>)}</div>
       </section> : <div className="route-empty">
         <SearchX size={32}/><h2>{collection === 'ofertas' && !query ? 'Sin promociones activas' : 'No hay coincidencias'}</h2>
         <p>{collection === 'ofertas' && !query ? 'Puedes explorar los últimos modelos de la colección.' : 'Cambia los filtros o prueba con otra búsqueda.'}</p>

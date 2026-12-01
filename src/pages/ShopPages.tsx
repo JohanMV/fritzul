@@ -5,7 +5,7 @@ import { CartItems, EmptyShop } from '../features/cart/CartItems'
 import { cartTotal } from '../features/cart/cartTotal'
 import { useShop } from '../features/cart/shopContext'
 import { whatsapp } from '../features/cart/shopConfig'
-import { price } from '../features/catalog/catalog'
+import { price, variantColor } from '../features/catalog/catalog'
 import { catalog } from '../features/catalog/catalogService'
 import { ProductCard } from '../features/catalog/ProductCard'
 
@@ -28,8 +28,8 @@ export function CheckoutPage({ cartPage = false }: { cartPage?: boolean }) {
   const total = price(cartTotal(cart))
   const summary = ['Hola, Fritzúl. Quisiera consultar por esta selección:', ...cart.flatMap((line) => {
     const product = catalog.get(line.productId)
-    const size = product?.variants.find((variant) => variant.id === line.variantId)?.size
-    return product ? [`• ${line.quantity} × ${product.name}${size && size !== 'Única' ? ` (EU ${size})` : ''}`] : []
+    const variant = product?.variants.find((item) => item.id === line.variantId)
+    return product && variant ? [`• ${line.quantity} × ${product.name} · ${variantColor(product, variant).name}${variant.size !== 'Única' ? ` (EU ${variant.size})` : ''}`] : []
   }), `Subtotal de referencia: ${total}.`].join('\n')
   const chat = whatsapp(summary)
   const copyState = copyResult?.summary === summary ? copyResult.state : 'idle'

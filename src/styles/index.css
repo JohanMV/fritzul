@@ -136,6 +136,9 @@ h1, h2, h3, p { margin: 0; }
 .product-price del, .detail-price del { color: var(--muted); font-weight: 550; }
 .product-color { display: flex; gap: 7px; align-items: center; margin-top: 8px; }
 .swatch { display: inline-block; width: 13px; height: 13px; flex: none; border-radius: 50%; border: 1px solid #0002; }
+.color-choice { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 50%; }
+.color-choice[aria-pressed=true] { border-color: var(--wine); }
+.color-choice .swatch { width: 18px; height: 18px; }
 
 .lookbook { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); background: #4c2029; color: #fff5e9; min-height: 490px; }
 .lookbook-photo { overflow: hidden; position: relative; min-width: 0; }

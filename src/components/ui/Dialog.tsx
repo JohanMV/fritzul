@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef } from 'react'
+import { useLayoutEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { m } from 'motion/react'
+import { m, useReducedMotion } from 'motion/react'
 import { X } from 'lucide-react'
 
 export function Dialog({ title, onClose, children, drawer = false }: {
@@ -11,8 +11,9 @@ export function Dialog({ title, onClose, children, drawer = false }: {
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const reducedMotion = useReducedMotion()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current
     if (!dialog) return
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -39,7 +40,7 @@ export function Dialog({ title, onClose, children, drawer = false }: {
       }}
     >
       <m.div className="dialog-inner"
-        initial={drawer ? { x: '100%' } : { opacity: 0, y: 12 }}
+        initial={reducedMotion ? false : drawer ? { x: '100%' } : { opacity: 0, y: 12 }}
         animate={drawer ? { x: 0 } : { opacity: 1, y: 0 }}
         transition={{ duration: .28, ease: [.19, 1, .22, 1] }}
       >

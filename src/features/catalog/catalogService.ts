@@ -6,6 +6,12 @@ function sizes(id: string, first: number, counts: number[]): Variant[] {
 }
 const unit = (id: string, stock: number): Variant[] => [{ id: `${id}-u`, size: 'Única', stock }]
 
+function colorProduct(id: string, name: string, category: 'mujer' | 'hombre', type: string, description: string, price: number, colors: [string, string, string][]): Product {
+  const choices = colors.map(([colorId, label, hex]) => ({ id: colorId, name: label, hex, image: media(`${id}-${colorId}-v2`) }))
+  return { id, name, category, type, description, price, color: choices[0], image: choices[0].image, colors: choices,
+    variants: choices.flatMap((color) => sizes(`${id}-${color.id}`, category === 'mujer' ? 35 : 39, [3, 5, 6, 4, 2, 1]).map((variant) => ({ ...variant, colorId: color.id }))) }
+}
+
 const products: Product[] = [
   {
     id: 'mocasin-bruna', name: 'Mocasín Bruna', category: 'mujer', type: 'Mocasines',
@@ -79,6 +85,15 @@ const products: Product[] = [
     price: 89, color: { name: 'Chocolate', hex: '#452d24' }, image: media('tarjetero-nilo'),
     variants: unit('nilo', 10),
   },
+  colorProduct('mary-lucia', 'Mary Jane Lucía', 'mujer', 'Bailarinas', 'Bailarina de cuero con correa al empeine y hebilla metálica.', 219, [['negro','Negro','#24201e'],['vino','Vino','#591f2e']]),
+  colorProduct('tacon-ines', 'Tacón Inés', 'mujer', 'Zapatos de tacón', 'Zapato de cuero con puntera redondeada y tacón de bloque.', 249, [['negro','Negro','#24201e'],['marfil','Marfil','#e4d2b6']]),
+  colorProduct('botin-elena', 'Botín Elena', 'mujer', 'Botines', 'Botín de cuero con cierre lateral, correa con hebilla y tacón de bloque.', 299, [['negro','Negro','#24201e'],['castano','Castaño','#87532d']]),
+  colorProduct('sandalia-mara', 'Sandalia Mara', 'mujer', 'Sandalias', 'Sandalia de cuero con tiras cruzadas, correa trasera y tacón bajo.', 189, [['canela','Canela','#a7683f'],['negro','Negro','#24201e']]),
+  colorProduct('derby-mateo', 'Derby Mateo', 'hombre', 'Zapatos de vestir', 'Zapato Derby de cuero con cordones y puntera lisa.', 269, [['negro','Negro','#24201e'],['castano','Castaño','#87532d']]),
+  colorProduct('monk-nicolas', 'Monk Nicolás', 'hombre', 'Zapatos de vestir', 'Zapato de cuero con doble correa y hebillas metálicas.', 299, [['negro','Negro','#24201e'],['chocolate','Chocolate','#452d24']]),
+  colorProduct('zapatilla-teo', 'Zapatilla Teo', 'hombre', 'Zapatillas', 'Zapatilla de cuero con cordones y suela de perfil bajo.', 239, [['blanco','Blanco','#f2ede2'],['negro','Negro','#24201e']]),
+  colorProduct('chelsea-adrian', 'Chelsea Adrián', 'hombre', 'Botines', 'Botín Chelsea de cuero con panel elástico lateral.', 319, [['chocolate','Chocolate','#452d24'],['canela','Canela','#a7683f']]),
+  colorProduct('botin-andes', 'Botín Andes', 'hombre', 'Botines de trabajo', 'Botín de cuero con cordones, cuello acolchado y suela con dibujo pronunciado.', 329, [['canela','Canela','#a7683f'],['negro','Negro','#24201e']]),
 ]
 
 function normalize(value: string) {
@@ -90,14 +105,14 @@ export const catalog: CatalogService = {
   list({ collection, query, size, color, maxPrice } = {}) {
     const terms = normalize(query ?? '').split(/\s+/).filter(Boolean)
     return products.filter((product) => {
-      const searchText = normalize([product.name, product.type, product.category, product.color.name, product.description].join(' '))
+      const searchText = normalize([product.name, product.type, product.category, ...(product.colors?.map((item) => item.name) ?? [product.color.name]), product.description].join(' '))
       const inCollection = collection === 'novedades' ? product.isNew
         : collection === 'ofertas' ? product.offer
         : !collection || product.category === collection
 
       return inCollection && terms.every((term) => searchText.includes(term))
-        && (!size || product.variants.some((variant) => variant.size === size && variant.stock > 0))
-        && (!color || product.color.name === color)
+        && product.variants.some((variant) => (!size || variant.size === size && variant.stock > 0)
+          && (!color || (product.colors?.find((item) => item.id === variant.colorId)?.name ?? product.color.name) === color))
         && (maxPrice === undefined || product.price <= maxPrice)
     })
   },
